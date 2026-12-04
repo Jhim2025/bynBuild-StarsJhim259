@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jhim-stars-image</title>
+  <meta name="description" content="توليد الصور وتعديلها، وتصميم البوسترات والمصغرات بالعربية وبخطوط متعددة.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Amiri:wght@400;700&family=Almarai:wght@400;700&family=Lalezar&family=Roboto:wght@400;700&family=Montserrat:wght@400;700&family=Playfair+Display:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">★</span>
+      <div><strong>jhim-stars-image</strong><small>صور ومصغرات بالذكاء الاصطناعي</small></div>
+    </div>
+    <nav aria-label="روابط الموقع"><a href="/terms.html">الشروط والخصوصية</a></nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>صمّم صورك وبوستراتك بوصف واحد</h1>
+      <p>ولّد صورًا بالبرومبت، أو عدّل صورة ترفعها، أو صمّم بوسترًا ومصغرة بنص عربي أو أي لغة وخط تختاره. لا يلزم تسجيل دخول.</p>
+      <p>توليد الصور يعتمد على خدمة مدفوعة، لذلك يوجد حد لعدد الطلبات. <span id="limitHint"></span></p>
+      <p class="notice" id="serviceNotice" role="status" hidden></p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="أقسام التطبيق">
+      <button role="tab" id="tab-generate" data-tab="generate" aria-controls="panel-generate" aria-selected="true" tabindex="0" type="button">توليد الصور</button>
+      <button role="tab" id="tab-edit" data-tab="edit" aria-controls="panel-edit" aria-selected="false" tabindex="-1" type="button">تعديل الصور</button>
+      <button role="tab" id="tab-poster" data-tab="poster" aria-controls="panel-poster" aria-selected="false" tabindex="-1" type="button">البوستر والمصغرات</button>
+      <button role="tab" id="tab-character" data-tab="character" aria-controls="panel-character" aria-selected="false" tabindex="-1" type="button">شخصية بجميع الاتجاهات</button>
+    </div>
+
+    <section class="panel" id="panel-generate" role="tabpanel" aria-labelledby="tab-generate">
+      <form id="generateForm" class="card" data-service="image">
+        <div class="field">
+          <label for="generatePrompt">وصف الصورة</label>
+          <textarea id="generatePrompt" rows="4" maxlength="1000" placeholder="مثال: مدينة ليلية مضيئة بالنيون، بأسلوب سينمائي"></textarea>
+          <div class="chips" data-target="generatePrompt"></div>
+        </div>
+        <div class="grid3">
+          <div class="field">
+            <label for="generateSize">المقاس الأصلي</label>
+            <select id="generateSize">
+              <option value="square">مربع 1:1 (1024×1024)</option>
+              <option value="landscape">أفقي 3:2 (1536×1024)</option>
+              <option value="portrait">عمودي 2:3 (1024×1536)</option>
+              <option value="auto">تلقائي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="generateQuality">الجودة</label>
+            <select id="generateQuality">
+              <option value="low">منخفضة</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="high">عالية</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="generateFormat">صيغة التنزيل</label>
+            <select id="generateFormat">
+              <option value="png" selected>PNG (بدون فقد)</option>
+              <option value="jpeg">JPG</option>
+              <option value="webp">WEBP</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="generateOut">مقاس الإخراج النهائي</label>
+          <select id="generateOut" class="outsize"></select>
+          <p class="hint">يُقصّ ويُكبّر الناتج إلى المقاس المختار. التكبير لا يضيف تفاصيل جديدة.</p>
+        </div>
+        <button class="btn primary" type="submit">ولّد الصورة</button>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
+      <form id="editForm" class="card" data-service="image">
+        <div class="field">
+          <label for="editImage">الصورة المراد تعديلها</label>
+          <input type="file" id="editImage" accept="image/png,image/jpeg,image/webp">
+          <p class="hint">PNG أو JPG أو WEBP حتى 10 ميغابايت.</p>
+          <img class="preview" id="editPreview" alt="معاينة الصورة المرفوعة" hidden>
+        </div>
+        <div class="field">
+          <label for="editPrompt">ماذا تريد أن تغيّر؟</label>
+          <textarea id="editPrompt" rows="3" maxlength="1000" placeholder="مثال: غيّر الخلفية إلى شاطئ عند الغروب"></textarea>
+          <div class="chips" data-target="editPrompt"></div>
+        </div>
+        <div class="grid3">
+          <div class="field">
+            <label for="editSize">المقاس الأصلي</label>
+            <select id="editSize">
+              <option value="auto">تلقائي</option>
+              <option value="square">مربع 1:1</option>
+              <option value="landscape">أفقي 3:2</option>
+              <option value="portrait">عمودي 2:3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editQuality">الجودة</label>
+            <select id="editQuality">
+              <option value="low">منخفضة</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="high">عالية</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editFormat">صيغة التنزيل</label>
+            <select id="editFormat">
+              <option value="png" selected>PNG</option>
+              <option value="jpeg">JPG</option>
+              <option value="webp">WEBP</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="editOut">مقاس الإخراج النهائي</label>
+          <select id="editOut" class="outsize"></select>
+        </div>
+        <button class="btn primary" type="submit">نفّذ التعديل</button>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-poster" role="tabpanel" aria-labelledby="tab-poster" hidden>
+      <div class="card">
+        <div class="field">
+          <span class="label">الخلفية</span>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="useLastImage">استخدم آخر صورة ناتجة</button>
+          </div>
+          <input type="file" id="posterBg" accept="image/png,image/jpeg,image/webp" aria-label="رفع خلفية البوستر">
+          <p class="hint" id="bgStatus">لم تُختر خلفية بعد.</p>
+        </div>
+
+        <div class="field">
+          <label for="posterTitle">العنوان (أي لغة، وسطر جديد للفصل)</label>
+          <textarea id="posterTitle" rows="2" maxlength="200" placeholder="مثال: مهرجان الصيف&#10;Summer Festival"></textarea>
+        </div>
+        <div class="field">
+          <label for="posterSubtitle">عنوان فرعي (اختياري)</label>
+          <textarea id="posterSubtitle" rows="2" maxlength="300" placeholder="مثال: 20 يوليو – الساحة الرئيسية"></textarea>
+        </div>
+
+        <div class="grid3">
+          <div class="field">
+            <label for="posterFont">الخط</label>
+            <select id="posterFont">
+              <option value="Cairo">Cairo (عربي وإنجليزي)</option>
+              <option value="Tajawal">Tajawal (عربي)</option>
+              <option value="Almarai">Almarai (عربي)</option>
+              <option value="Amiri">Amiri (عربي كلاسيكي)</option>
+              <option value="Lalezar">Lalezar (عربي عريض)</option>
+              <option value="Montserrat">Montserrat (لاتيني)</option>
+              <option value="Roboto">Roboto (لاتيني)</option>
+              <option value="Playfair Display">Playfair Display (لاتيني أنيق)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="posterAlign">المحاذاة</label>
+            <select id="posterAlign">
+              <option value="center">وسط</option>
+              <option value="right">يمين</option>
+              <option value="left">يسار</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="posterColor">لون النص</label>
+            <input type="color" id="posterColor" value="#ffffff">
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="field">
+            <label for="posterTitleSize">حجم العنوان (<span id="titleSizeVal">9</span>% من العرض)</label>
+            <input type="range" id="posterTitleSize" min="3" max="20" value="9">
+          </div>
+          <div class="field">
+            <label for="posterOverlay">تعتيم الخلفية (<span id="overlayVal">35</span>%)</label>
+            <input type="range" id="posterOverlay" min="0" max="80" value="35">
+          </div>
+          <div class="field">
+            <label for="posterSize">مقاس البوستر</label>
+            <select id="posterSize">
+              <option value="1080x1080">مربع 1080×1080 (منشورات)</option>
+              <option value="1080x1350">بورتريه 1080×1350 (إنستغرام)</option>
+              <option value="1080x1920">قصة عمودية 1080×1920</option>
+              <option value="1920x1080">مصغرة يوتيوب 1920×1080</option>
+              <option value="1200x630">رابط مشاركة 1200×630</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" type="button" id="drawPoster">ارسم البوستر</button>
+          <a class="btn" id="downloadPoster" hidden download="jhim-poster.png">تنزيل PNG</a>
+        </div>
+        <p class="hint">الخطوط تُحمَّل من Google Fonts عند فتح الصفحة، وتحتاج إلى اتصال بالإنترنت.</p>
+        <div class="canvas-wrap">
+          <canvas id="posterCanvas" aria-label="معاينة البوستر"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-character" role="tabpanel" aria-labelledby="tab-character" hidden>
+      <form id="characterForm" class="card" data-service="image">
+        <div class="field">
+          <label for="characterPrompt">وصف الشخصية</label>
+          <textarea id="characterPrompt" rows="4" maxlength="800" placeholder="مثال: فارس صغير بدرع فضي وعباءة زرقاء ومعه حصان أبيض"></textarea>
+          <p class="hint">سيُضاف تلقائيًا طلب إظهار الشخصية من الأمام والجانب والخلف وزاوية 3/4 في صورة واحدة.</p>
+        </div>
+        <div class="field">
+          <label for="characterImage">صورة مرجعية للشخصية (اختياري)</label>
+          <input type="file" id="characterImage" accept="image/png,image/jpeg,image/webp">
+          <p class="hint">استخدم شخصيات خيالية أو صورًا تملك حق استخدامها فقط. لا تُرفع صور أشخاص حقيقيين دون إذنهم.</p>
+          <img class="preview" id="characterPreview" alt="معاينة الصورة المرجعية" hidden>
+        </div>
+        <div class="grid3">
+          <div class="field">
+            <label for="characterQuality">الجودة</label>
+            <select id="characterQuality">
+              <option value="low">منخفضة</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="high">عالية</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="characterFormat">صيغة التنزيل</label>
+            <select id="characterFormat">
+              <option value="png" selected>PNG</option>
+              <option value="jpeg">JPG</option>
+              <option value="webp">WEBP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="characterOut">مقاس الإخراج النهائي</label>
+            <select id="characterOut" class="outsize"></select>
+          </div>
+        </div>
+        <p class="hint">الاتساق بين الزوايا غير مضمون دائمًا؛ قد تختلف التفاصيل قليلًا بين زاوية وأخرى.</p>
+        <button class="btn primary" type="submit">ولّد الشخصية</button>
+      </form>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="resultsTitle" hidden>
+      <h2 id="resultsTitle">النتيجة</h2>
+      <p id="resultStatus" class="status" role="status" aria-live="polite"></p>
+      <progress id="progress" hidden aria-label="جارٍ المعالجة"></progress>
+      <div id="resultBox"></div>
+      <div id="resultActions" class="actions"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>لا نحفظ ملفاتك على الخادم. <a href="/terms.html">الشروط والخصوصية</a></p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
